@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+validate_inventory_user,validate_inventory_user,stock.location,ventor_base.merp_user_validate_inventory_adjustment,ru,
+ventor_settings_admin,ventor_settings_admin,ventor.option.setting,ventor_base.merp_manage_ventor_configuration_app,ru,
+ventor_setting_value,ventor_setting_value,ventor.setting.value,ventor_base.merp_manage_ventor_configuration_app,r,
+pallet_transfer_stock_user,pallet_transfer_stock_user,pallet.transfer,stock.group_stock_user,cru,
+pallet_transfer_stock_manager,pallet_transfer_stock_manager,pallet.transfer,stock.group_stock_manager,crud,
+user_operation_type_wizard_manager,user_operation_type_wizard_manager,res.users.allowed.operation.type.wizard,stock.group_stock_manager,crud,

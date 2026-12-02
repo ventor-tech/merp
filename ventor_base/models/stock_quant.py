@@ -1,7 +1,7 @@
 # Copyright 2021 VentorTech OU
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
 
-from odoo import models, fields, api, _
+from odoo import _, api, models
 from odoo.exceptions import ValidationError
 
 
@@ -27,19 +27,3 @@ class StockQuant(models.Model):
                         quant.product_id.display_name,
                     )
                 )
-
-    @api.model
-    def user_has_groups(self, groups):
-        # we need to override method as we need different access group
-        # to be allowed to validate inventory
-        if (
-            self.env.context.get("validate_inventory")
-            and groups == "stock.group_stock_manager"
-        ):
-            groups = "ventor_base.merp_user_validate_inventory_adjustment"
-        res = super(StockQuant, self).user_has_groups(groups)
-        return res
-
-    def _apply_inventory(self, date=None):
-        res = super(StockQuant, self.with_context(validate_inventory=True))._apply_inventory(date)
-        return res
