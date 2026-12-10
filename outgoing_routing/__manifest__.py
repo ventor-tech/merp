@@ -7,7 +7,7 @@
     'author': 'VentorTech',
     'website': 'https://ventor.tech/',
     'license': 'LGPL-3',
-    'installable': True,
+    'installable': False,
     'images': ['static/description/images/image1.JPG'],
     'summary': 'Allows to automatically build optimal picking routes and apply custom reservation options',
     'depends': [

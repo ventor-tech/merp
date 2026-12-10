@@ -7,7 +7,7 @@
     'author': 'VentorTech',
     'website': 'https://ventor.tech/',
     'license': 'LGPL-3',
-    'installable': True,
+    'installable': False,
     'images': ['static/description/main_banner.png'],
     'summary': 'Allows to define multiple additional barcodes for products and to search products by additional barcodes and internal reference.',
     'depends': [

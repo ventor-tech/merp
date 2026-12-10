@@ -7,7 +7,7 @@
     'author': 'VentorTech',
     'website': 'https://ventor.tech/',
     'license': 'LGPL-3',
-    'installable': True,
+    'installable': False,
     'images': ['static/description/icon.png'],
     'summary': 'Pack one move line into multiple packages',
     'depends': [
