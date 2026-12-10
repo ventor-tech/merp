@@ -3,16 +3,15 @@
 
 {
     'name': 'Picking and Reservation Strategy',
-    "version": "19.0.1.4.0",
+    "version": "20.0.1.4.0",
     'author': 'VentorTech',
     'website': 'https://ventor.tech/',
     'license': 'LGPL-3',
-    'installable': False,
+    'installable': True,
     'images': ['static/description/images/image1.JPG'],
     'summary': 'Allows to automatically build optimal picking routes and apply custom reservation options',
     'depends': [
         'sale_management',
-        'stock_picking_batch',
         'ventor_base',
     ],
     'data': [

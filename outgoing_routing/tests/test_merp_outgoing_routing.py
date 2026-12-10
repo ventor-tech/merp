@@ -49,7 +49,7 @@ class TestMerpOutgoingRouting(TransactionCase):
             'date': datetime.now(),
             'location_dest_id': self.location_2.id,
             'picked': False,
-            'product_uom_id': products[1].uom_id.id,
+            'uom_id': products[1].uom_id.id,
             'product_id': products[1].id
         })
         self.move_line_2 = self.env['stock.move.line'].create({
@@ -59,7 +59,7 @@ class TestMerpOutgoingRouting(TransactionCase):
             'date': datetime.now(),
             'location_dest_id': self.location_3.id,
             'picked': False,
-            'product_uom_id': products[0].uom_id.id,
+            'uom_id': products[0].uom_id.id,
             'product_id': products[0].id
         })
         self.move_line_3 = self.env['stock.move.line'].create({
@@ -69,7 +69,7 @@ class TestMerpOutgoingRouting(TransactionCase):
             'date': datetime.now(),
             'location_dest_id': self.location_2.id,
             'picked': False,
-            'product_uom_id': products[2].uom_id.id,
+            'uom_id': products[2].uom_id.id,
             'product_id': products[2].id
         })
         self.move_line_4 = self.env['stock.move.line'].create({
@@ -79,7 +79,7 @@ class TestMerpOutgoingRouting(TransactionCase):
             'date': datetime.now(),
             'location_dest_id': self.location_2.id,
             'picked': True,
-            'product_uom_id': products[3].uom_id.id,
+            'uom_id': products[3].uom_id.id,
             'product_id': products[3].id
         })
 
