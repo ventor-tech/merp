@@ -2,6 +2,8 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
 
 from odoo import _, models, fields, api
+from odoo.exceptions import UserError
+from odoo.modules.module import get_manifest
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -55,19 +57,28 @@ class VentorConfigSettings(models.TransientModel):
 
     @api.onchange('module_outgoing_routing')
     def _onchange_module_outgoing_routing(self):
-        if self.module_outgoing_routing:
-            outgoing_routing_module = self.env['ir.module.module'].search([(
-                'name', '=', 'outgoing_routing'
-            )], limit=1)
-            if not outgoing_routing_module:
-                return {
-                    'warning': {
-                        'title': _("Warning"),
-                        'message': _("The module cannot be installed. "
-                                    "To install the Outgoing Routing module, please add it to your server.\n\n"
-                                    "Our repository: https://github.com/ventor-tech/merp")
-                    }
+        warning = self._get_outgoing_routing_warning()
+        if warning:
+            self.module_outgoing_routing = False
+            return {
+                'warning': {
+                    'title': _("Warning"),
+                    'message': warning,
                 }
+            }
+
+    def _get_outgoing_routing_warning(self):
+        if not self.module_outgoing_routing:
+            return False
+        manifest = get_manifest('outgoing_routing')
+        if not manifest:
+            return _("The module cannot be installed. "
+                     "To install the Outgoing Routing module, please add it to your server.\n\n"
+                     "Our repository: https://github.com/ventor-tech/merp")
+        if not manifest.get('installable'):
+            return _("The module cannot be installed. "
+                     "Please add a version of Outgoing Routing compatible with this Odoo server.")
+        return False
 
     @api.depends('company_id')
     def _compute_base_version(self):
@@ -81,31 +92,51 @@ class VentorConfigSettings(models.TransientModel):
 
     @api.depends('company_id')
     def _compute_ventor_access_status(self):
-        models_to_check = ['ir.model.fields', 'ir.model.data']
-        group_user = self.env.ref('base.group_user', raise_if_not_found=False)
-
-        for record in self:
-            status = 'Access is not provided'
-
-            if group_user:
-                access_records = self.env['ir.model.access'].search([
-                    ('model_id.model', 'in', models_to_check),
-                    ('group_id', '=', group_user.id)
-                ])
-                if access_records and all(access_records.mapped('perm_read')):
-                    status = 'Access is provided'
-
-            record.ventor_access_status = status
+        grants = self._get_ventor_metadata_grants()
+        if len(grants) == 2 and all(grants.mapped('active')):
+            self.ventor_access_status = 'Access is provided'
+        else:
+            self.ventor_access_status = 'Access is not provided'
 
     def add_ventor_access(self):
-        models_to_update = ['ir.model.fields', 'ir.model.data']
-        group_user = self.env.ref('base.group_user', raise_if_not_found=False)
+        self.ensure_one()
+        self.check_access('write')
+        grants = self.sudo()._get_ventor_metadata_grants()
+        if len(grants) != 2:
+            raise UserError(self.env._("The Ventor metadata access rules must grant only read access to internal users."))
+        grants.filtered(lambda grant: not grant.active).active = True
+        self.invalidate_recordset(['ventor_access_status'])
 
-        if group_user:
-            self.env['ir.model.access'].sudo().search([
-                ('model_id.model', 'in', models_to_update),
-                ('group_id', '=', group_user.id),
-            ]).write({'perm_read': True})
+    @api.model
+    def _get_ventor_metadata_grants(self):
+        grants = self.env['ir.access']
+        group = self.env.ref('base.group_user')
+        for grant_xmlid, model_xmlid in (
+            ('ventor_base.access_ventor_model_fields', 'base.model_ir_model_fields'),
+            ('ventor_base.access_ventor_model_data', 'base.model_ir_model_data'),
+        ):
+            grant = self.env.ref(grant_xmlid, raise_if_not_found=False)
+            if (
+                grant
+                and grant.model_id == self.env.ref(model_xmlid)
+                and grant.group_id == group
+                and grant.operation == 'r'
+                and grant.domain in (False, '[]')
+            ):
+                grants |= grant
+        return grants
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        company = self.env['res.company']
+        for vals in vals_list:
+            # The related field is converted before its inverse writes to the company.
+            company._check_empty_logotype_upload(vals.get('logotype_file'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self.env['res.company']._check_empty_logotype_upload(vals.get('logotype_file'))
+        return super().write(vals)
 
     @api.model
     def get_values(self):
@@ -193,6 +224,9 @@ class VentorConfigSettings(models.TransientModel):
             ventor_owner_settings.value = self.env.ref('ventor_base.bool_true') if self.group_stock_tracking_owner else self.env.ref('ventor_base.bool_false')
 
     def set_values(self):
+        warning = self._get_outgoing_routing_warning()
+        if warning and not self.default_get(['module_outgoing_routing']).get('module_outgoing_routing'):
+            raise UserError(warning)
         previous_group = self.default_get(
             [
                 'group_stock_tracking_lot',

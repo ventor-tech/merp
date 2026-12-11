@@ -35,20 +35,20 @@ class TestMerpProductBarcodeMulti(TransactionCase):
             'active_model': 'product.product',
             'active_id': self.product_3.id,
         })
-        self.env.context = ctx
+        self.env = self.env(context=ctx)
 
     def test_search_by_barcode_multi_product_1(self):
-        results = self.env['product.product']._name_search('test001')
+        results = [r[0] for r in self.env['product.product'].name_search('test001')]
         p = self.env['product.product'].browse(results)
         self.assertEqual(p.name, 'product_1')
 
     def test_search_by_barcode_product_1(self):
-        results = self.env['product.product']._name_search('test003')
+        results = [r[0] for r in self.env['product.product'].name_search('test003')]
         p = self.env['product.product'].browse(results)
         self.assertEqual(p.name, 'product_1')
 
     def test_search_by_barcode_multi_product_2(self):
-        results = self.env['product.product']._name_search('test002')
+        results = [r[0] for r in self.env['product.product'].name_search('test002')]
         p = self.env['product.product'].browse(results)
         self.assertEqual(p.name, 'product_2')
 

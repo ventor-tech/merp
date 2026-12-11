@@ -62,7 +62,7 @@ class TestStockRouting(TransactionCase):
 
         self.product_Z = self.product_product_model.create({
             'name': 'Product',
-            'type': 'product',
+            'type': 'consu', 'is_storable': True,
         })
 
         quant_1 = self.stock_quant_model.create({

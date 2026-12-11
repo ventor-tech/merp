@@ -6,6 +6,12 @@ Base module that allows relation between Ventor modules
 Changelog
 ---------
 
+20.0.2.7.0
+**********
+* Ported to Odoo 20.0, including stock access controls, Batch Picking and user settings.
+* Preserved the warehouse and operation-type restrictions across upgrades.
+* Fixed picking reports on installations without Sales.
+
 19.0.2.7.0 (2026-04-08)
 ***********************
 * Optimized Allowed Warehouses assignment on warehouse creation

@@ -3,7 +3,7 @@
 
     <template id="report_picking" inherit_id="stock.report_picking">
         <xpath expr="//div[@name='right_box']" position="after">
-            <div t-if="o.sale_id.name and o.company_id.barcode_on_picking_document">
+            <div t-if="o.company_id.barcode_on_picking_document and 'sale_id' in o._fields and o.sale_id.name">
                 <div t-field="o.sale_id.name"
                     style="display:flex;justify-content:flex-end;display:-webkit-box;-webkit-box-pack:end;"
                     t-options="{'widget': 'barcode', 'humanreadable': 1, 'width': 600, 'height': 100, 'img_style': 'width:300px;height:50px;'}"/>

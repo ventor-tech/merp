@@ -3,7 +3,7 @@
 
 {
     'name': 'Product Multiple Barcodes',
-    "version": "19.0.1.0.1",
+    "version": "20.0.1.0.1",
     'author': 'VentorTech',
     'website': 'https://ventor.tech/',
     'license': 'LGPL-3',
@@ -17,7 +17,7 @@
         'stock',
     ],
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'wizard/multiply_barcode_wizard.xml',
         'views/product_template_views.xml',
         'views/stock_picking_views.xml',

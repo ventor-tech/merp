@@ -5,13 +5,17 @@ from . import models
 from . import report
 from . import wizard
 
-from odoo import api, SUPERUSER_ID
+def _enable_stock_picking_batch(env):
+    # Ventor Base included Batch Picking as a dependency before Odoo 20.
+    env.ref('base.group_user')._apply_group(env.ref('stock.group_stock_picking_batch'))
+
 
 def _post_init_hook(env):
     """
     This hook updates Ventor Settings in Operation Types
     And adds to all users to Ventor - Administrator Role
     """
+    _enable_stock_picking_batch(env)
 
     users_model = env['res.users']
 

@@ -240,199 +240,145 @@
             </record>
     </data>
 
-    <!-- Multi Warehouses User Rules Section -->
-    <!-- Multi Warehouses: Location -->
-    <record id="stock_location_rule_stock_user" model="ir.rule">
+    <data noupdate="1">
+        <record id="access_ventor_model_fields" model="ir.access">
+            <field name="name">ir_model_fields all</field>
+            <field name="model_id" ref="base.model_ir_model_fields"/>
+            <field name="group_id" ref="base.group_user"/>
+            <field name="operation">r</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="access_ventor_model_data" model="ir.access">
+            <field name="name">ir_model_data user</field>
+            <field name="model_id" ref="base.model_ir_model_data"/>
+            <field name="group_id" ref="base.group_user"/>
+            <field name="operation">r</field>
+            <field name="active" eval="False"/>
+        </record>
+    </data>
+
+    <!-- Restrictions intersect Odoo's permissions and multi-company domains.
+         Group permissions would be OR-ed with the stock module's broader grants. -->
+
+    <record id="stock_location_rule_stock_user" model="ir.access">
         <field name="name">See locations from allowed warehouses</field>
         <field name="model_id" ref="stock.model_stock_location"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">['|', ('warehouse_id','=',False), ('warehouse_id','in',[wh.id for wh in user.allowed_warehouse_ids])]</field>
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            ['|', ('warehouse_id', '=', False), ('warehouse_id', 'in', user.allowed_warehouse_ids.ids)]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
-    <record id="stock_location_rule_stock_manager" model="ir.rule">
-        <field name="name">See All Location</field>
-        <field name="model_id" ref="stock.model_stock_location"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
-    </record>
-
-    <!-- Multi Warehouses: Picking Type -->
-    <record id="stock_picking_type_rule_stock_user" model="ir.rule">
+    <record id="stock_picking_type_rule_stock_user" model="ir.access">
         <field name="name">See Operation Types from allowed operation types</field>
-        <field name="model_id" ref="ventor_base.model_stock_picking_type"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">['|', ('id','=',False), ('id', 'in', [op.id for op in user.allowed_operation_type_ids])]</field>
-    </record>
-
-    <record id="stock_picking_type_rule_stock_manager" model="ir.rule">
-        <field name="name">See all Operation Types</field>
         <field name="model_id" ref="stock.model_stock_picking_type"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            [('id', 'in', user.allowed_operation_type_ids.ids)]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
-    <!-- Multi Warehouses: Scrap Orders -->
-    <record model="ir.rule" id="stock_scrap_rule_stock_user">
-        <field name="name">See Scrap Orders from allowed warehouses</field>
-        <field name="model_id" ref="stock.model_stock_scrap"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">['|', ('location_id.warehouse_id','=',False), ('location_id.warehouse_id','in',[wh.id for wh in user.allowed_warehouse_ids])]</field>
-    </record>
-
-    <record model="ir.rule" id="stock_scrap_rule_stock_manager">
-        <field name="name">See All Scrap Orders</field>
-        <field name="model_id" ref="stock.model_stock_scrap"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
-    </record>
-
-    <!-- Multi Warehouses: Reordering Rules -->
-    <record model="ir.rule" id="stock_warehouse_orderpoint_rule_stock_user">
+    <record id="stock_warehouse_orderpoint_rule_stock_user" model="ir.access">
         <field name="name">See Reordering Rules from allowed warehouses</field>
         <field name="model_id" ref="stock.model_stock_warehouse_orderpoint"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">['|', ('location_id.warehouse_id','=',False), ('location_id.warehouse_id','in',[wh.id for wh in user.allowed_warehouse_ids])]</field>
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            ['|', ('location_id.warehouse_id', '=', False), ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids)]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
-    <record model="ir.rule" id="stock_warehouse_orderpoint_rule_stock_manager">
-        <field name="name">See All Reordering Rules</field>
-        <field name="model_id" ref="stock.model_stock_warehouse_orderpoint"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
-    </record>
-
-    <!-- Multi Warehouses: Quants -->
-    <record model="ir.rule" id="stock_quant_rule_stock_user">
+    <record id="stock_quant_rule_stock_user" model="ir.access">
         <field name="name">See Quants from allowed warehouses</field>
         <field name="model_id" ref="stock.model_stock_quant"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">['|', ('location_id.warehouse_id','=',False), ('location_id.warehouse_id','in',[wh.id for wh in user.allowed_warehouse_ids])]</field>
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            ['|', ('location_id.warehouse_id', '=', False), ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids)]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
-    <record model="ir.rule" id="stock_quant_rule_stock_manager">
-        <field name="name">See all Stock Quants</field>
-        <field name="model_id" ref="stock.model_stock_quant"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
-    </record>
-
-    <!-- Multi Warehouses: Warehouses -->
-    <record model="ir.rule" id="stock_warehouse_rule_stock_user">
+    <record id="stock_warehouse_rule_stock_user" model="ir.access">
         <field name="name">See Warehouses from allowed warehouses</field>
         <field name="model_id" ref="stock.model_stock_warehouse"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">['|', ('id','=',False), ('id','in',[wh.id for wh in user.allowed_warehouse_ids])]</field>
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            [('id', 'in', user.allowed_warehouse_ids.ids)]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
-    <record model="ir.rule" id="stock_warehouse_rule_stock_manager">
-        <field name="name">See all Warehouses</field>
-        <field name="model_id" ref="stock.model_stock_warehouse"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
-    </record>
-
-    <!-- Multi Warehouses: Stock Pickings -->
-    <record model="ir.rule" id="stock_picking_rule_stock_user">
+    <record id="stock_picking_rule_stock_user" model="ir.access">
         <field name="name">See Stock Pickings from allowed operation types</field>
         <field name="model_id" ref="stock.model_stock_picking"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">['|', ('picking_type_id','=',False), ('picking_type_id', 'in', [pt.id for pt in user.allowed_operation_type_ids])]</field>
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            ['|', ('picking_type_id', '=', False), ('picking_type_id', 'in', user.allowed_operation_type_ids.ids)]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
-    <record model="ir.rule" id="stock_picking_rule_stock_manager">
-        <field name="name">See all Stock Pickings</field>
-        <field name="model_id" ref="stock.model_stock_picking"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
-    </record>
-
-    <!-- See Picking Batches from allowed Operation Types -->
-    <record model="ir.rule" id="stock_picking_batch_rule_stock_user">
+    <record id="stock_picking_batch_rule_stock_user" model="ir.access">
         <field name="name">See Picking Batches from allowed operation types</field>
-        <field name="model_id" ref="stock_picking_batch.model_stock_picking_batch"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">['|', ('picking_type_id','=',False), ('picking_type_id', 'in', [pt.id for pt in user.allowed_operation_type_ids])]</field>
+        <field name="model_id" ref="stock.model_stock_picking_batch"/>
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            ['|', ('picking_type_id', '=', False), ('picking_type_id', 'in', user.allowed_operation_type_ids.ids)]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
-    <record model="ir.rule" id="stock_picking_batch_rule_stock_manager">
-        <field name="name">See all Picking Batches</field>
-        <field name="model_id" ref="stock_picking_batch.model_stock_picking_batch"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
-    </record>
-
-    <!-- TO FIX: In Odoo Standard for some reason there are no multi-company rules for picking batches -->
-    <record model="ir.rule" id="stock_picking_batch_rule">
-        <field name="name">stock_picking_batch multi-company</field>
-        <field name="model_id" search="[('model','=','stock.picking.batch')]" model="ir.model"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-    </record>
-    <!-- END of FIX-->
-
-    <!-- Multi Warehouses: Stock Move -->
-    <record model="ir.rule" id="stock_move_rule_stock_user">
+    <record id="stock_move_rule_stock_user" model="ir.access">
         <field name="name">See Stock Moves from allowed warehouses</field>
         <field name="model_id" ref="stock.model_stock_move"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">[
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            [
                 '&amp;',
-                    '|',
-                        ('location_id.warehouse_id', '=', False),
-                        ('location_id.warehouse_id','in',[wh.id for wh in user.allowed_warehouse_ids]),
-                    '|',
-                        ('location_dest_id.warehouse_id', '=', False),
-                        ('location_dest_id.warehouse_id','in',[wh.id for wh in user.allowed_warehouse_ids]),
-            ]</field>
+                '|', ('location_id.warehouse_id', '=', False), ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
+                '|', ('location_dest_id.warehouse_id', '=', False), ('location_dest_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
+            ]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
-    <record model="ir.rule" id="stock_move_rule_stock_manager">
-        <field name="name">See all Stock Moves</field>
-        <field name="model_id" ref="stock.model_stock_move"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
-    </record>
-
-    <!-- Multi Warehouses: Stock Move Lines-->
-    <record model="ir.rule" id="stock_move_line_rule_stock_user">
+    <record id="stock_move_line_rule_stock_user" model="ir.access">
         <field name="name">See Stock Move Lines from allowed warehouses</field>
         <field name="model_id" ref="stock.model_stock_move_line"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">[
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            [
                 '&amp;',
-                    '|',
-                        ('location_id.warehouse_id', '=', False),
-                        ('location_id.warehouse_id','in',[wh.id for wh in user.allowed_warehouse_ids]),
-                    '|',
-                        ('location_dest_id.warehouse_id', '=', False),
-                        ('location_dest_id.warehouse_id','in',[wh.id for wh in user.allowed_warehouse_ids]),
-            ]</field>
+                '|', ('location_id.warehouse_id', '=', False), ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
+                '|', ('location_dest_id.warehouse_id', '=', False), ('location_dest_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
+            ]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
-    <record model="ir.rule" id="stock_move_line_rule_stock_manager">
-        <field name="name">See all Stock Move Lines</field>
-        <field name="model_id" ref="stock.model_stock_move_line"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
-    </record>
-
-    <!-- Multi Warehouses: Packages -->
-    <record model="ir.rule" id="stock_quant_package_rule_stock_user">
+    <record id="stock_quant_package_rule_stock_user" model="ir.access">
         <field name="name">See Stock Quant Package from allowed warehouses</field>
         <field name="model_id" ref="stock.model_stock_package"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_user'))]"/>
-        <field name="domain_force">[
-                '|', '|',
-                    ('location_id', '=', False),
-                    ('location_id.warehouse_id','=',False),
-                    ('location_id.warehouse_id','in',[wh.id for wh in user.allowed_warehouse_ids])
-            ]</field>
-    </record>
-
-    <record model="ir.rule" id="stock_quant_package_rule_stock_manager">
-        <field name="name">See Stock Quant Package</field>
-        <field name="model_id" ref="stock.model_stock_package"/>
-        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
-        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="group_id" eval="False"/>
+        <field name="operation">crud</field>
+        <field name="domain">(
+            [
+                '|', '|', ('location_id', '=', False), ('location_id.warehouse_id', '=', False),
+                ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
+            ]
+            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+        )</field>
     </record>
 
 </odoo>
