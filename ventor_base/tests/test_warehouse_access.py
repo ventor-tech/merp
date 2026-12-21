@@ -44,14 +44,80 @@ class TestWarehouseAccess(TransactionCase):
         return self._as_user(records, user).search([('id', 'in', records.ids)])
 
     def test_warehouse_roles_and_active_company(self):
-        self.assertEqual(self._visible(self.warehouses, self.worker).ids, self.warehouse.ids)
-        for user in self.manager | self.employee:
-            self.assertCountEqual(
-                self._visible(self.warehouses, user).ids,
-                (self.warehouse | self.other_warehouse).ids,
-            )
-        with self.assertRaises(AccessError):
-            self._as_user(self.other_warehouse, self.worker).read(['name'])
+        self.assertEqual(self.employee.role, 'light_user')
+        for user in self.worker | self.employee:
+            self.assertEqual(self._visible(self.warehouses, user).ids, self.warehouse.ids)
+            with self.assertRaises(AccessError):
+                self._as_user(self.other_warehouse, user).read(['name'])
+        self.assertCountEqual(
+            self._visible(self.warehouses, self.manager).ids,
+            (self.warehouse | self.other_warehouse).ids,
+        )
+
+    def test_light_user_respects_allowed_warehouses(self):
+        """Light users only read the Community models that base.group_user can read."""
+        self.assertEqual(self.employee.role, 'light_user')
+        product = self.env['product.product'].create({'name': 'Ventor Light Item', 'is_storable': True})
+        allowed_location = self.warehouse.lot_stock_id
+        other_location = self.other_warehouse.lot_stock_id
+        customer_location = self.env.ref('stock.stock_location_customers')
+
+        moves = self.env['stock.move'].create([
+            {
+                'product_id': product.id,
+                'product_uom_qty': 1,
+                'location_id': location.id,
+                'location_dest_id': customer_location.id,
+            }
+            for location in (allowed_location | other_location)
+        ])
+        move_lines = self.env['stock.move.line'].create([
+            {
+                'move_id': move.id,
+                'product_id': product.id,
+                'location_id': move.location_id.id,
+                'location_dest_id': move.location_dest_id.id,
+            }
+            for move in moves
+        ])
+        packages = self.env['stock.package'].create([
+            {'name': name} for name in ('Ventor light allowed', 'Ventor light restricted', 'Ventor light empty')
+        ])
+        quant_model = self.env['stock.quant']
+        for location, package in zip((allowed_location | other_location), packages):
+            quant_model._update_available_quantity(product, location, 1, package_id=package)
+
+        records_by_model = {
+            'stock.warehouse': self.warehouse | self.other_warehouse,
+            'stock.location': allowed_location | other_location | customer_location,
+            'stock.picking.type': self.warehouse.out_type_id | self.warehouse.in_type_id | self.other_warehouse.out_type_id,
+            'stock.quant': quant_model.search([('product_id', '=', product.id)]),
+            'stock.package': packages,
+            'stock.move.line': move_lines,
+        }
+        # Visible records per model: (Light user and Inventory / User, Inventory / Administrator).
+        expected_counts = {
+            'stock.warehouse': (1, 2),
+            'stock.location': (2, 3),
+            'stock.picking.type': (1, 3),
+            'stock.quant': (1, 2),
+            'stock.package': (2, 3),
+            'stock.move.line': (1, 2),
+        }
+        for model_name, records in records_by_model.items():
+            restricted_count, manager_count = expected_counts[model_name]
+            with self.subTest(model=model_name):
+                self.assertEqual(len(self._visible(records, self.employee)), restricted_count)
+                self.assertEqual(len(self._visible(records, self.worker)), restricted_count)
+                self.assertEqual(len(self._visible(records, self.manager)), manager_count)
+
+        # Restrictions follow Allowed Warehouses changes without a restart.
+        self.employee.allowed_warehouse_ids = [Command.link(self.other_warehouse.id)]
+        self.assertCountEqual(
+            self._visible(self.warehouse | self.other_warehouse, self.employee).ids,
+            (self.warehouse | self.other_warehouse).ids,
+        )
+        self.assertEqual(self.employee.role, 'light_user')
 
     def test_operation_type_restricts_transfers_and_batches(self):
         picking_types = self.warehouse.out_type_id | self.warehouse.in_type_id

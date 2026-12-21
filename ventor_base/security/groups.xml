@@ -267,7 +267,7 @@
         <field name="operation">crud</field>
         <field name="domain">(
             ['|', ('warehouse_id', '=', False), ('warehouse_id', 'in', user.allowed_warehouse_ids.ids)]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
@@ -278,7 +278,7 @@
         <field name="operation">crud</field>
         <field name="domain">(
             [('id', 'in', user.allowed_operation_type_ids.ids)]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
@@ -289,7 +289,7 @@
         <field name="operation">crud</field>
         <field name="domain">(
             ['|', ('location_id.warehouse_id', '=', False), ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids)]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
@@ -300,7 +300,7 @@
         <field name="operation">crud</field>
         <field name="domain">(
             ['|', ('location_id.warehouse_id', '=', False), ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids)]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
@@ -311,7 +311,7 @@
         <field name="operation">crud</field>
         <field name="domain">(
             [('id', 'in', user.allowed_warehouse_ids.ids)]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
@@ -322,7 +322,7 @@
         <field name="operation">crud</field>
         <field name="domain">(
             ['|', ('picking_type_id', '=', False), ('picking_type_id', 'in', user.allowed_operation_type_ids.ids)]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
@@ -333,7 +333,7 @@
         <field name="operation">crud</field>
         <field name="domain">(
             ['|', ('picking_type_id', '=', False), ('picking_type_id', 'in', user.allowed_operation_type_ids.ids)]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
@@ -348,7 +348,7 @@
                 '|', ('location_id.warehouse_id', '=', False), ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
                 '|', ('location_dest_id.warehouse_id', '=', False), ('location_dest_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
             ]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
@@ -363,7 +363,7 @@
                 '|', ('location_id.warehouse_id', '=', False), ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
                 '|', ('location_dest_id.warehouse_id', '=', False), ('location_dest_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
             ]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
@@ -377,7 +377,7 @@
                 '|', '|', ('location_id', '=', False), ('location_id.warehouse_id', '=', False),
                 ('location_id.warehouse_id', 'in', user.allowed_warehouse_ids.ids),
             ]
-            if user.has_group('stock.group_stock_user') and not user.has_group('stock.group_stock_manager') else []
+            if (user.has_group('stock.group_stock_user') or user.role == 'light_user') and not user.has_group('stock.group_stock_manager') else []
         )</field>
     </record>
 
