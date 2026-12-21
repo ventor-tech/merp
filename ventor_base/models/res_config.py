@@ -103,14 +103,14 @@ class VentorConfigSettings(models.TransientModel):
         self.check_access('write')
         grants = self.sudo()._get_ventor_metadata_grants()
         if len(grants) != 2:
-            raise UserError(self.env._("The Ventor metadata access rules must grant only read access to internal users."))
+            raise UserError(self.env._("The Ventor metadata access rules must grant only read access to regular users."))
         grants.filtered(lambda grant: not grant.active).active = True
         self.invalidate_recordset(['ventor_access_status'])
 
     @api.model
     def _get_ventor_metadata_grants(self):
         grants = self.env['ir.access']
-        group = self.env.ref('base.group_user')
+        group = self.env.ref('base.group_user_regular')
         for grant_xmlid, model_xmlid in (
             ('ventor_base.access_ventor_model_fields', 'base.model_ir_model_fields'),
             ('ventor_base.access_ventor_model_data', 'base.model_ir_model_data'),

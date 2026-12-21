@@ -20,12 +20,13 @@ def migrate(cr, version):
         return
     model_ids = grants.model_id.ids
     group_id = env.ref('base.group_user').id
-    enabled = set(env['ir.access'].search([
+    legacy_grants = env['ir.access'].search([
         ('model_id', 'in', model_ids),
         ('group_id', '=', group_id),
         ('for_read', '=', True),
         ('domain', 'in', [False, '[]']),
-    ]).model_id.ids)
+    ])
+    enabled = set(legacy_grants.model_id.ids)
 
     if table_exists(cr, 'ir_model_access'):
         cr.execute("""
@@ -37,3 +38,6 @@ def migrate(cr, version):
         enabled.update(model_id for model_id, in cr.fetchall())
 
     grants.filtered(lambda grant: grant.model_id.id in enabled).active = True
+    # Ventor's rows give the read to regular users; rows left from the 19.x grant would
+    # keep giving it to Light users too.
+    legacy_grants.active = False
