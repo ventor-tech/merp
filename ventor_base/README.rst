@@ -11,6 +11,9 @@ Changelog
 * Ported to Odoo 20.0, including stock access controls, Batch Picking and user settings.
 * Preserved the warehouse and operation-type restrictions across upgrades.
 * Fixed picking reports on installations without Sales.
+* Odoo 20 Light users: installing Ventor Base no longer gives the Ventor Administrator role to Light users, so they stay Light. Any Ventor group, whether a Ventor role, menu or option on the user form, turns a Light user into a regular, paid user, so give Ventor roles to regular users only.
+* If a user who should be Light became regular because of an earlier version of Ventor Base, open the user in Settings > Users, set Role to Light and save. Odoo then keeps only the light groups and removes the Ventor groups. Changing the role through the API does not remove them.
+* Upgrade from Odoo 19: users who had the Ventor Administrator role on Odoo 19 keep it, and on Odoo 20 they are regular users. For each of them who should be Light, set Role to Light in the user form.
 
 19.0.2.7.0 (2026-04-08)
 ***********************

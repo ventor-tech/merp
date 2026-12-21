@@ -13,13 +13,14 @@ def _enable_stock_picking_batch(env):
 def _post_init_hook(env):
     """
     This hook updates Ventor Settings in Operation Types
-    And adds to all users to Ventor - Administrator Role
+    And adds regular users and administrators to Ventor - Administrator Role
     """
     _enable_stock_picking_batch(env)
 
     users_model = env['res.users']
 
-    values = [(4, user.id) for user in users_model.search([]) if user.has_group('base.group_user')]
+    # Odoo 20: any Ventor group turns a Light user into a regular, paid user.
+    values = [(4, user.id) for user in users_model.search([('role', 'in', ('regular_user', 'group_system'))])]
     env.ref('ventor_base.ventor_role_admin').user_ids = values
 
     env.cr.execute(
