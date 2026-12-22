@@ -150,6 +150,9 @@ class ResUsers(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         users = super().create(vals_list)
+        # write() fills Allowed Operation Types from the warehouses, create() has to do it too.
+        users_to_fill = users.filtered(lambda user: user.allowed_warehouse_ids and not user.allowed_operation_type_ids)
+        users_to_fill._set_operation_types({user.id: set() for user in users_to_fill})
         if not users.allowed_warehouse_ids:
             warehouses = self.env['stock.warehouse'].sudo().with_context(active_test=False).search([
                 ('company_id', 'in', users.company_ids.ids),
