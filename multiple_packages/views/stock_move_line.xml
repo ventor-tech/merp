@@ -11,7 +11,7 @@
 
                 <xpath expr="//field[@name='uom_id' and @groups='uom.group_uom']" position="after">
                     <button name="action_open_multiple_pack_wizard"
-                            invisible="result_package_id"
+                            invisible="result_package_id or state in ('done', 'cancel')"
                             groups="multiple_packages.merp_menu_multiple_packages"
                             type="object"
                             string="Multiple packages"

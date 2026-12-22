@@ -151,6 +151,9 @@ class MultiplePackWizard(models.TransientModel):
         self.ensure_one()
         carrier = self.move_line_id.picking_id.carrier_id
         carrier_package_type = carrier.delivery_type if carrier else False
+        # Same conversion as stock_delivery's _get_package_carrier_type_for_pack.
+        if carrier_package_type in ('fixed', 'base_on_rule'):
+            carrier_package_type = 'none'
 
         return {
             "name": _("Package Details"),
