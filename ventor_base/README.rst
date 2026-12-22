@@ -11,6 +11,7 @@ Changelog
 * Ported to Odoo 20.0, including stock access controls, Batch Picking and user settings.
 * Preserved the warehouse and operation-type restrictions across upgrades.
 * Fixed picking reports on installations without Sales.
+* A new user created with Allowed Warehouses gets their Allowed Operation Types.
 * Odoo 20 Light users:
 
   * Installing Ventor Base no longer gives the Ventor Administrator role to Light users, so they stay Light.

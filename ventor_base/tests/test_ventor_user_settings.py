@@ -107,6 +107,18 @@ class TestVentorUserSettings(TransactionCase):
         self.assertFalse(second.allowed_warehouse_ids)
         self.assertFalse(second.allowed_operation_type_ids)
 
+    def test_new_user_gets_operation_types_of_allowed_warehouses(self):
+        warehouse_types = self.env['stock.picking.type'].search([('warehouse_id', '=', self.warehouse.id)])
+        user = new_test_user(
+            self.env,
+            login='ventor_new_user_warehouse',
+            groups='base.group_user',
+            allowed_warehouse_ids=[Command.set(self.warehouse.ids)],
+        )
+        self.assertEqual(user.allowed_operation_type_ids, warehouse_types)
+        # Operation types given explicitly on creation are kept.
+        self.assertEqual(self.worker.allowed_operation_type_ids, self.warehouse.in_type_id)
+
 
 class TestVentorMetadataAccess(TransactionCase):
 
