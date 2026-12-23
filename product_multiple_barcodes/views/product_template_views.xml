@@ -16,21 +16,6 @@
         </field>
     </record>
 
-    <record id="product_variant_barcode_multi_easy_view_form" model="ir.ui.view">
-        <field name="name">product.variant.barcode.multi.easy.view.form</field>
-        <field name="model">product.product</field>
-        <field name="inherit_id" ref="product.product_variant_easy_edit_view" />
-        <field name="arch" type="xml">
-            <field name="default_code" position="after">
-                <field name="barcode_ids">
-                    <list editable="bottom">
-                        <field name="name" />
-                    </list>
-                </field>
-            </field>
-        </field>
-    </record>
-
     <record id="product_barcode_multi_view_search" model="ir.ui.view">
         <field name="name">product.barcode.multi.view.search</field>
         <field name="model">product.template</field>
@@ -65,7 +50,7 @@
                         <button string="Update Barcode" type="action"
                             name="%(product_multiple_barcodes.action_multiply_barcode_wizard)d"
                             class="oe_inline"
-                            icon="fa-arrow-right"/>
+                            icon="east"/>
                     </div>
                 </field>
         </field>
@@ -85,7 +70,7 @@
                         <button string="Update Barcode" type="action"
                             name="%(product_multiple_barcodes.action_multiply_barcode_wizard)d"
                             class="oe_inline"
-                            icon="fa-arrow-right"
+                            icon="east"
                             invisible="product_variant_count != 1"/>
                     </div>
                     <field name="barcode_ids" invisible="product_variant_count != 1">

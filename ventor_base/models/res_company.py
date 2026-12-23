@@ -4,8 +4,6 @@
 from odoo import _, models, fields
 from odoo.exceptions import UserError
 
-import io
-import base64
 from PIL import Image
 
 
@@ -27,32 +25,51 @@ class Company(models.Model):
 
     logotype_file = fields.Binary('Ventor Application Logo File', default=False)
 
+    def _read_format(self, fnames, load='_classic_read'):
+        rows = super()._read_format(fnames, load)
+        if load != 'web' and 'logotype_file' in fnames:
+            # Ventor Pro reads the company logo as base64. Web widgets need the native binary payload.
+            for row in rows:
+                if isinstance(row.get('logotype_file'), dict):
+                    row['logotype_file'] = row['logotype_file']['content']
+        return rows
+
     def _validate_logotype(self, vals):
-        if not vals.get('logotype_file'):
+        value = vals.get('logotype_file')
+        if not value:
             return False
 
-        dat = base64.decodebytes(vals.get('logotype_file'))
+        self._check_empty_logotype_upload(value)
+        try:
+            if isinstance(value, bytes):
+                value = value.decode('ascii')
+            logotype = self._fields['logotype_file'].convert_to_cache(value, self)
+            if not logotype:
+                raise ValueError('Empty image')
+            with logotype.open() as stream, Image.open(stream, formats=['PNG']) as image:
+                width, height = image.size
+                image.verify()
+        except (OSError, SyntaxError, TypeError, ValueError, Image.DecompressionBombError) as error:
+            raise self._invalid_logotype_error() from error
 
-        image = Image.open(io.BytesIO(dat))
-        if image.format.lower() != 'png':
+        if width < LOGOTYPE_W or height < LOGOTYPE_H:
             raise UserError(
-                _(
-                    'Apparently, the logotype is not a .png file'
-                    ' or the file was incorrectly converted to .png format'
-                )
+                _("The logotype can't be less than {}x{} px.").format(LOGOTYPE_W, LOGOTYPE_H)
             )
 
-        if int(image.width) < LOGOTYPE_W or int(image.height) < LOGOTYPE_H:
-            raise UserError(
-                _(
-                    'The logotype can\'t be less than {}x{} px.'.format(LOGOTYPE_W, LOGOTYPE_H)
-                )
-            )
+        return logotype
 
-        return True
+    def _check_empty_logotype_upload(self, value):
+        if isinstance(value, dict) and 'content' in value and not value['content']:
+            raise self._invalid_logotype_error()
+
+    def _invalid_logotype_error(self):
+        return UserError(self.env._(
+            'Apparently, the logotype is not a .png file'
+            ' or the file was incorrectly converted to .png format'
+        ))
 
     def write(self, vals):
-        if 'logotype_file' in vals:
-            self._validate_logotype(vals)
-        res = super(Company, self).write(vals)
-        return res
+        if vals.get('logotype_file'):
+            vals = dict(vals, logotype_file=self._validate_logotype(vals))
+        return super().write(vals)

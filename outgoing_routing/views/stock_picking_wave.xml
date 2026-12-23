@@ -4,7 +4,7 @@
     <record id="view_picking_wave_form" model="ir.ui.view">
         <field name="name">stock.picking.wave.form.inherit</field>
         <field name="model">stock.picking.batch</field>
-        <field name="inherit_id" ref="stock_picking_batch.stock_picking_batch_form"/>
+        <field name="inherit_id" ref="stock.stock_picking_batch_form"/>
         <field name="arch" type="xml">
             <xpath expr="/form/sheet/notebook/page[last()]" position="after">
                 <page string="Operations" name="operations">
@@ -12,7 +12,7 @@
                         <list>
                             <field name="picking_id"/>
                             <field name="product_id"/>
-                            <field name="product_uom_id" groups="uom.group_uom"/>
+                            <field name="uom_id" groups="uom.group_uom"/>
                             <field name="owner_id" groups="stock.group_tracking_owner"/>
                             <field name="location_id" groups="stock.group_stock_multi_locations,stock.group_tracking_lot"/>
                             <field name="location_dest_id" groups="stock.group_stock_multi_locations,stock.group_tracking_lot"/>
@@ -27,7 +27,7 @@
                         <list>
                             <field name="picking_id"/>
                             <field name="product_id"/>
-                            <field name="product_uom_id" groups="uom.group_uom"/>
+                            <field name="uom_id" groups="uom.group_uom"/>
                             <field name="owner_id" groups="stock.group_tracking_owner"/>
                             <field name="location_id" groups="stock.group_stock_multi_locations,stock.group_tracking_lot"/>
                             <field name="location_dest_id" groups="stock.group_stock_multi_locations,stock.group_tracking_lot"/>

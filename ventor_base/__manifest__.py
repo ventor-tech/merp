@@ -3,7 +3,7 @@
 
 {
     'name': 'Ventor Base',
-    'version': '19.0.2.7.0',
+    'version': '20.0.2.7.0',
     'author': 'VentorTech',
     'website': 'https://ventor.tech/',
     'license': 'LGPL-3',
@@ -13,11 +13,10 @@
     'depends': [
         'base',
         'stock',
-        'stock_picking_batch',
     ],
     'data': [
         'security/groups.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'data/ventor_setting.xml',
         'data/ventor_option_setting.xml',
         'data/ventor_sequence_data.xml',

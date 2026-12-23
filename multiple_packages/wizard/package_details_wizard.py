@@ -74,7 +74,7 @@ class MultiplePackPackageDetailsWizard(models.TransientModel):
             [("result_package_id", "=", self.package_id.id)]
         )
         for move_line in move_lines:
-            qty_in_product_uom = move_line.product_uom_id._compute_quantity(
+            qty_in_product_uom = move_line.uom_id._compute_quantity(
                 move_line.quantity,
                 move_line.product_id.uom_id,
             )

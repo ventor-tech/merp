@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
 
 from . import base
+from . import ir_access
 from . import ir_module
 from . import stock_location
 from . import stock_picking

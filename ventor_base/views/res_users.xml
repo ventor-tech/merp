@@ -45,7 +45,7 @@
                                 type="object"
                                 string="Configure"
                                 class="btn-secondary"
-                                icon="fa-sliders"
+                                icon="tune"
                                 groups="stock.group_stock_manager"/>
                     </group>
                 </xpath>

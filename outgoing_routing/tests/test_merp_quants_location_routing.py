@@ -13,7 +13,6 @@ class TestMerpQuantsLocationRouting(TransactionCase):
         self.stock_location_model = self.env['stock.location']
         self.stock_warehouse_model = self.env['stock.warehouse']
         self.stock_picking_model = self.env['stock.picking']
-        self.stock_change_model = self.env['stock.change.product.qty']
         self.product_model = self.env['product.product']
         self.quant_model = self.env['stock.quant']
 
@@ -63,7 +62,7 @@ class TestMerpQuantsLocationRouting(TransactionCase):
         # Create a product
         self.product_1 = self.product_model.create({
             'name': 'Product 1',
-            'type': 'product',
+            'type': 'consu', 'is_storable': True,
         })
 
         # Create quants
@@ -86,9 +85,8 @@ class TestMerpQuantsLocationRouting(TransactionCase):
 
     def _create_picking(self, picking_type, location, location_dest, qty):
         move_line_values = {
-            'name': 'Default Test Move',
             'product_id': self.product_1.id,
-            'product_uom': self.product_1.uom_id.id,
+            'uom_id': self.product_1.uom_id.id,
             'product_uom_qty': qty,
             'location_id': location.id,
             'location_dest_id': location_dest.id,

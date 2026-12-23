@@ -4,6 +4,10 @@ Picking and Reservation Strategy
 
 * Allows to automatically build optimal picking routes and apply custom reservation options.
 
+20.0.1.4.0
+**********
+* Ported to Odoo 20.0: Batch Picking is now part of Inventory, UoM and report fields updated.
+
 19.0.1.4.0 (2025-10-27)
 ***********************
 

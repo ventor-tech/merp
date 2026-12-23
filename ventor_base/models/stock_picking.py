@@ -1,6 +1,5 @@
 from odoo import fields, models, api, _
 from odoo.exceptions import UserError
-from odoo.tools.float_utils import float_compare
 
 
 class StockPickingType(models.Model):
@@ -413,17 +412,13 @@ class Picking(models.Model):
     _inherit = "stock.picking"
 
     def button_validate(self):
-        for picking in self:
-            if self.env.context.get('from_ventor') and picking.picking_type_id.prohibit_validation_incomplete_transfer:
-                for move in picking.move_ids.filtered(lambda m: m.state not in ("done", "cancel")):
-                    if not move.picked or float_compare(
-                        sum(move.move_line_ids.filtered_domain([('picked','=',True)]).mapped('quantity')),
-                        move.product_uom_qty,
-                        precision_rounding=move.product_uom.rounding,
-                    ) < 0:
-                        raise UserError(_(
-                            "This transfer contains unprocessed products. Review the item list "
-                            "and ensure all quantities are processed before validating"
-                        ))
+        if self.env.context.get('from_ventor'):
+            pickings = self.filtered('picking_type_id.prohibit_validation_incomplete_transfer')
+            for move in pickings.move_ids.filtered(lambda move: move.state not in ('done', 'cancel')):
+                if not move.picked or move.uom_id.compare(move._get_picked_quantity(), move.product_uom_qty) < 0:
+                    raise UserError(_(
+                        "This transfer contains unprocessed products. Review the item list "
+                        "and ensure all quantities are processed before validating"
+                    ))
 
-        return super(Picking, self).button_validate()
+        return super().button_validate()

@@ -2,7 +2,6 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
 
 from odoo import api, models, fields
-from odoo.tools.float_utils import float_compare
 
 import functools
 
@@ -84,7 +83,7 @@ class StockQuant(models.Model):
         startegy = field if base in ('location_id') else default_route
 
         required = self.env.context.get('reservation_quantity', 0)
-        rounding = product_id.uom_id.rounding
+        uom = product_id.uom_id
 
         locations = {}
         queues = [self.env['stock.quant'], self.env['stock.quant']]  # (lprio, hprio)
@@ -98,7 +97,7 @@ class StockQuant(models.Model):
         ):
             location_quants = locations.get(location)
             quantity = sum([qt.quantity - qt.reserved_quantity for qt in location_quants])
-            priority = float_compare(quantity, required, precision_rounding=rounding) >= 0
+            priority = uom.compare(quantity, required) >= 0
             for location_quant in location_quants:
                 queues[priority] |= location_quant
 
